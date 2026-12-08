@@ -1,63 +1,8 @@
-<p align="center">
-    <a href="https://devinthehood.com"><img src="https://github.com/jul6art/symfony-skeleton-generator/blob/master/public/img/logo.png?raw=true" alt="logo dev in the hood" width="400"></a>
-</p>
-
-Symfony datatable bundle
-========================
-
-<p align="left">
-    <a href="https://opensource.org/licenses/MIT" target="_blank"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License"></a>
-    <img src="https://img.shields.io/static/v1?label=stable&message=v3&color=0ea5e9" alt="Version">
-</p>
-
-A server-driven table over an API Platform collection: pagination, sorting, global search, column
-filters, per-row and bulk actions, confirmation modals, and live refresh over Mercure — declared in
-PHP, drawn by one Stimulus controller.
-
-Extracted from an application that runs sixty of them.
-
-Requirements
-------------
-
-- PHP ^8.6
-- Symfony ^7.4 || ^8.0
-
-Suggested, and what each unlocks:
-
-| Package | Without it |
-| --- | --- |
-| `twig/twig` | the three Twig extensions and the two partials are not registered; only the PHP configuration providers are |
-| `symfony/security-csrf` | `_csrf.html.twig` and `_preferences.html.twig` call `csrf_token()`, which does not exist — the partial fails at render. The preferences endpoint then skips its token check, `SameSite=Lax` remaining the baseline |
-| `api-platform/core` | nothing to read: the filter conventions the helpers produce (`?param[after]=`) are API Platform's |
-| `jul6art/api-bundle` | no `OrSearchFilter` for the global search, no `CaseInsensitiveOrderFilter` for the sort |
-
-Front-end, in the application's own `package.json` or importmap: `datatables.net-dt` and
-`datatables.net-responsive-dt`, plus `jquery` and `select2` for the autocomplete filters.
-
-Installation
-------------
-
-```shell
-composer require jul6art/datatable-bundle
-```
-
-```php
-// config/bundles.php — Flex does this for you
-Jul6Art\DatatableBundle\DatatableBundle::class => ['all' => true],
-```
-
-Configuration
--------------
 
 ```yaml
 # config/packages/datatable.yaml
 datatable:
-    # Leaves the bundle installed and inert when false.
-    enabled: true
-
-    # Where the `datatable.*` keys the SERVER renders live — column headers, filter labels, the
-    # tenant column. Defaults to `messages`; a project that splits its catalogues by functional
-    # domain sets its own.
+    # Leaves the bun
     #
     # ⚠️ This is NOT the domain the browser reads. Since v2 the JavaScript resolves its keys
     # against the catalogue dumped by `symfony/ux-translator`, whose single domain is configured
@@ -762,29 +707,7 @@ import 'datatables.net-rowreorder-dt';
 `POST …/{key}/reorder` with `{"ids": [3, 1, 2]}` — every row, in the new order:
 
 1. a key no provider declares answers **404**;
-2. the provider's permission, through `isGranted()` — **403** (reordering writes every row: reading
-   the list is not enough);
-3. the CSRF token in `X-CSRF-Token` (`datatable.csrf.reorder`, default `datatable_reorder`) — **403**;
-4. the identifiers must be **exactly the set of rows**, each once — otherwise the page went stale,
-   **409**, nothing is written and the table reloads;
-5. one transaction, **through the ORM**: one query reads the rows, the flush writes the moved ones —
-   so the application's listeners (a cache to ban, Mercure) see the change. A bulk `UPDATE` would
-   not.
-
-> ⚠️ **The handle shows only while the order on screen IS the stored order**: sorted on the
-> position, ascending, no search, no filter, every row on one page. Dragging a row of a filtered or
-> second page would write positions against rows the user cannot see.
-
-Below 1024px the table gives way to cards: each card carries **Up** and **Down** in its header,
-under the same conditions — no grip, a card is not a table row RowReorder can drag (since 2.9.2).
-
-### Keys to translate
-
-```yaml
-# translations/javascript.<locale>.yaml
-datatable:
-    reorder:
-        column: 'Ordre'
+2. the provider's permission, through `isGranted(    column: 'Ordre'
         up: 'Monter'
         down: 'Descendre'
         moved: 'Déplacé en position %position% sur %total%.'
@@ -935,13 +858,7 @@ survive translation untouched.
 ### Select2's messages (since 2.5.4)
 
 The `select2` controller used to pass `language: document.documentElement.lang` — a locale code,
-which Select2 only translates when the project has loaded `select2/dist/js/i18n/<locale>.js`.
-Without it, "Please enter 1 or more characters" and "No results found" showed in English on a
-French page. The controller now hands Select2 the messages themselves, from the catalogue, in
-every locale the project declares:
-
-```yaml
-# translations/javascript.<locale>.yaml
+which Select2 only translates when the project has loaded `select2/dist/js/i18n/<lo<locale>.yaml
 datatable:
     select2:
         error_loading: 'Les résultats ne peuvent pas être chargés.'
@@ -968,12 +885,7 @@ import { select2Language } from '@jul6art/datatable-bundle/select2-language';
 $(select).select2({ language: select2Language(), /* … */ });
 ```
 
-A project that `require()`d Select2's locale files for the controller's sake can drop them.
-
-⚠️ A key the catalogue does not translate is left out of the object, so Select2 keeps its own
-message for it rather than printing the raw key: upgrading before adding the keys changes nothing.
-
-### Sorted autocomplete suggestions (since 2.7.0)
+A project that `require()`d Select2's locale files for the controller's sake can drop tince 2.7.0)
 
 Every Select2 autocomplete — a column filter, the mobile filter sheet, and a form picker
 (`ui--select2` with a `url`) — now asks for its suggestions in **ascending order on the key it
@@ -982,18 +894,7 @@ collection answered in its own default order — the table's, most often "newest
 
 ```php
 // the displayed key, by default
-$this->apiFilter('site', 'site', 'asset.filter.site', '/api/sites', searchKey: 'search');
-// another key — the label is computed, the sort runs on a real column
-$this->apiFilter('asset', 'asset', 'defect.filter.asset', '/api/assets', textKey: 'label', orderKey: 'serialNumber');
-// no order: the server's order IS the meaning (a rank, a priority)
-$this->apiFilter('level', 'level', 'x.filter.level', '/api/levels', orderKey: 'none');
-```
-
-A form picker takes the same option as a Stimulus value: `data-ui--select2-order-key-value`.
-
-⚠️ API Platform **silently ignores** an order on a property the resource does not declare: the
-suggestions then keep the default order, nothing fails. The sorted key must be exposed —
-`order[:property]` with the key in its `properties`, or a dedicated `order[<key>]` parameter. A
+$this->apiFilter('site', 'site', 'asset.filter.site', '/api/sites', searchKey: since<key>]` parameter. A
 project should guard that correspondence with a test, the way it already guards `searchKey`.
 
 The three request builders now share one function, `ajaxQuery()` from
@@ -1039,50 +940,14 @@ $this->staticFilter('status', 'status', 'work_order.field.status', $options, 'wo
 
 A tab writes the same filter the select would have written, so the remembered state, the saved
 views and the export follow it with nothing to add; the select itself leaves the header and the
-mobile sheet. Each tab counts under the search and the **other** filters — one request per tab
-asking for a single row, read for its total —, again only when that query changes: a page turn or a
-sort costs nothing. The row scrolls sideways on its own on a phone, never the page.
-
-> ⚠️ **Each count is a request to the API.** A table with seven statuses sends eight requests when
-> its query changes. Behind a per-tenant API quota, count that against it before turning tabs on.
-
-**Row preview.** A link to the record that opens a panel on the right first:
-
-```php
-$this->previewAction('show', '/admin/work-orders/{id}', 'action.show'),   // icon: 'eye' by default
+mobile sheet. Each tab counts under the search and the **other** filters — one request per ignores('show', '/admin/work-orders/{id}', 'action.show'),   // icon: 'eye' by default
 ```
 
 A plain click shows the page's summary — the list, its page and its filters stay where they are —
 and the panel's « Open » goes to the page. It stays a real link: a middle click or a modifier key
 opens a new tab, and without JavaScript it is the page. The panel shows the fetched page's
 `[data-preview]` element minus its `[data-preview-exclude]` regions (except what they mark
-`[data-preview-keep]`), its `<main>` when it has none, never its scripts; the Stimulus controllers in
-it connect as they would anywhere. The record page of jul6art/admin-bundle ≥ 1.35 marks its own:
-header and actions, alerts, figures, steps and column — not the breadcrumb, the tabs, the content.
-Escape, the backdrop or ✕ close it, and focus goes back to the row.
-
-New keys of the `javascript` domain — the tabs' « All » reuses `datatable.filter.all`, the panel's
-loader `datatable.dt.loading`:
-
-```yaml
-datatable:
-    preview:
-        title: 'Aperçu'                                   # the panel's heading
-        open: 'Ouvrir la fiche'                           # its link to the page
-        close: 'Fermer'                                   # the ✕ button's name
-        error: "L'aperçu n'a pas pu être chargé."         # a page that failed to load
-```
-
-### The page-length list is a Select2 (since 2.13.1)
-
-DataTables builds « Show 25 entries » as a native `<select>`, and the stylesheet only dressed it: in
-a back office whose every list is a Select2, one native list stood above each table. The table now
-hands it to `ui--select2` once it is built — no clear button, a length is always chosen —, and a
-length set by the code (a saved view) refreshes what the widget shows.
-
-Nothing to declare. A project that mounted Select2 on `.dt-length select` itself can drop it.
-
-### Selecting from the cards (since 2.13.1)
+`[data-preview-keep]`), its `<main>` when it has none,
 
 Below 1024px the table gives way to cards, and its checkbox column went with it: a bulk action could
 only be run from a desktop. A table with a bulk action now puts a box in each card's header, and
@@ -1093,38 +958,4 @@ No new key: the card's box reuses `datatable.bulk.select_row`, and the list's «
 `datatable.bulk.select_all` as its text.
 
 Since 2.13.2 the bulk bar follows the screen below 1024px, fixed at its foot: it used to sit above the
-first card, so a row ticked further down changed a count nobody could see. The card list keeps room
-for it while it shows. Its `z-index` is 10 (since 2.13.3): above the cards, under the back office's
-own layers — admin-bundle's menu opens at 20 —, the mobile filter sheet and the row preview.
-
-### A short list opens without a search field (since 2.13.2)
-
-Select2 puts a search field above every list it opens: the page-length list offered one to filter
-four numbers. `ui--select2` now takes Select2's `minimumResultsForSearch` — below that many options,
-no field:
-
-```html
-<select data-controller="ui--select2" data-ui--select2-minimum-results-for-search-value="8">
-```
-
-`0`, the default, keeps a field on every list, as before; a negative number never shows one. It is
-ignored with a `url`: an autocomplete is a search. The table sets it on its own short lists — never
-a field for the page lengths, one from eight bulk actions on.
-
-Quality assurance
------------------
-
-```shell
-composer qa            # cs-check + rector-check + phpstan (level max) + phpunit
-```
-
-Run `composer qa`, not the single tool you have in mind: the CI's "Coding standards" job runs
-Rector too, and its `lowest deps` job installs the minimum of every constraint — which is where
-this ecosystem has repeatedly found what a local run could not.
-
-License
--------
-
-The Datatable bundle is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-
-&copy; 2026 [jul6art](https://devinthehood.com)
+first card, so a row ticked further down changed a count nobody could see. The card list keeps 
